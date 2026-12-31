@@ -15,24 +15,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+        run: |
+          SDKM="$(ls -1 "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -n 1)"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 
-      # Builds the tinyasr engine for arm64 from its pinned revision and stages
-      # the static library, the header and the model packs for the "full" flavor.
       - name: Build the engine
         run: |
           rustup target add aarch64-linux-android
-          scripts/build-engine.sh
+          bash scripts/build-engine.sh
 
       - name: Check layouts
-        run: scripts/check-layout.sh
+        run: bash scripts/check-layout.sh
 
       - name: Assemble debug APKs
         run: gradle assembleCoreDebug assembleFullDebug --no-daemon
