@@ -9,13 +9,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 src="$root/third_party/tinyasr"
 out="$root/app/src/main/cpp/prebuilt/arm64-v8a"
 
-if [ ! -d "$src/.git" ]; then
-    mkdir -p "$src"
-    git -C "$src" init -q
-    git -C "$src" remote add origin https://github.com/dkaraush/tinyasr.git
-fi
-git -C "$src" fetch -q --depth 1 origin "$REF"
-git -C "$src" checkout -q --detach FETCH_HEAD
+rm -rf "$src"
+git clone --depth 1 --branch "$REF" https://github.com/dkaraush/tinyasr.git "$src"
 
 rustup target add aarch64-linux-android
 cargo build --manifest-path "$src/Cargo.toml" --release --features c-api --target aarch64-linux-android
