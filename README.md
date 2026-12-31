@@ -1,10 +1,14 @@
 <div align="center">
 
+
+
 # tinyasr
 
 **Offline, on-device speech recognition for Android — no account, no network, nothing uploaded.**
 
 Captions while you speak · transcribe any audio file · be the phone's dictation engine
+
+[[https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml/badge.svg]](https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml)
 
 [![build](https://github.com/ampl0/tinyasr/actions/workflows/build.yml/badge.svg)](https://github.com/ampl0/tinyasr/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/v/release/ampl0/tinyasr?label=release&color=2a6fdb)](https://github.com/ampl0/tinyasr/releases/latest)
