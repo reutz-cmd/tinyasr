@@ -1,40 +1,31 @@
 <div align="center">
 
-
-
-# tinyasr
+# tinyasr (TZF7 · AR / FR / EN)
 
 **Offline, on-device speech recognition for Android — no account, no network, nothing uploaded.**
 
 Captions while you speak · transcribe any audio file · be the phone's dictation engine
 
-[[https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml/badge.svg]](https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml)
-
-[![build](https://github.com/ampl0/tinyasr/actions/workflows/build.yml/badge.svg)](https://github.com/ampl0/tinyasr/actions/workflows/build.yml)
-[![release](https://img.shields.io/github/v/release/ampl0/tinyasr?label=release&color=2a6fdb)](https://github.com/ampl0/tinyasr/releases/latest)
-[![downloads](https://img.shields.io/github/downloads/ampl0/tinyasr/total?color=2a6fdb)](https://github.com/ampl0/tinyasr/releases)
-![platform](https://img.shields.io/badge/platform-Android%2023%2B%20arm64-3ddc84)
-![engine](https://img.shields.io/badge/engine-tinyasr%20(Zipformer%20RNN--T)-b45)
-![license](https://img.shields.io/badge/engine%20license-GPL--3.0-blue)
-![offline](https://img.shields.io/badge/network-none-critical)
+<a href="https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml"><img src="https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml/badge.svg" alt="build"></a>
+<a href="https://github.com/reutz-cmd/tinyasr/releases"><img src="https://img.shields.io/github/v/release/reutz-cmd/tinyasr?label=release" alt="release"></a>
+<img src="https://img.shields.io/badge/platform-Android%2023%2B%20arm64-3DDC84" alt="platform">
+<img src="https://img.shields.io/badge/engine-tinyasr%20v10%20(TZF7)-E91E63" alt="engine">
+<img src="https://img.shields.io/badge/network-none-E53935" alt="network">
 
 </div>
 
----
+> **About this fork:** Updated from [`ampl0/tinyasr`](https://github.com/ampl0/tinyasr) to the latest [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr) engine (**v10 / TZF7**), adding full support for **Arabic (MSA + dialects), French, and English** packs from [`TelegramMessenger/TinyASR`](https://huggingface.co/TelegramMessenger/TinyASR). All APKs are built publicly via GitHub Actions with **zero `INTERNET` permission**.
 
 ## Download
 
-Grab a signed APK from [**Releases**](https://github.com/ampl0/tinyasr/releases/latest):
+Grab an APK from [Releases](https://github.com/reutz-cmd/tinyasr/releases):
 
 | Build | Size | Models | For |
 |---|---|---|---|
-| `tinyasr-core-debug.apk` | ~0.5 MB | import your own | a small install, or several packs |
-| `tinyasr-full-debug.apk` | ~73 MB | `en-fa` + `en-ru-uk` + VAD bundled | just work |
+| `tinyasr-core-debug.apk` | ~0.5 MB | import your own (`TZF7`) | a small install, or custom language packs |
+| `tinyasr-full-debug.apk` | ~95 MB | `ar` + `fr-de` + `en-es-it-pt` + `silero_vad.onnx` | ready out of the box (AR / FR / EN) |
 
-*Android 6.0+ (API 23), **arm64-v8a**.* Install, grant the microphone when asked,
-and either use the bundled packs (`full`) or tap **Import models** (`core`) and
-pick `*.tzf` files plus `silero_vad.onnx`.
-
+*Android 6.0+ (API 23), **arm64-v8a**. Install, grant microphone permission when asked, and either use the bundled packs (`full`) or tap **Import models** (`core`) and pick uncompressed `*.tzf` files (TZF7) plus `silero_vad.onnx`.*
 ## What it does
 
 | Feature | |
