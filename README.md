@@ -39,14 +39,9 @@ Grab an APK from [Releases](https://github.com/reutz-cmd/tinyasr/releases):
 | 🔒 **Private by construction** | No `INTERNET` permission. Audio and text never leave the device. |
 | 💾 **Portable results** | Copy, save a `.txt`, or share through the system sheet. |
 
-## Screenshots
-
-<!-- Add files to docs/screenshots/ and uncomment:
 <p align="center">
-  <img src="docs/screenshots/main.png" width="30%" alt="main screen" />
-  <img src="docs/screenshots/live.png" width="30%" alt="live captions" />
+  <img src="docs/screenshots/live.png" width="32%" alt="Live captions in Arabic" />
 </p>
--->
 
 ## Documentation
 
