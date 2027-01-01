@@ -1,10 +1,10 @@
 <div align="center">
 
-# tinyasr (TZF7 · AR / FR / EN)
+# tinyasr (TZF7 · AR / FR / EN / DE / ES / IT / PT)
 
 **Offline, on-device speech recognition for Android — no account, no network, nothing uploaded.**
 
-Captions while you speak · transcribe any audio file · be the phone's dictation engine
+Live captions while you speak · transcribe any audio file · be the phone's dictation engine
 
 <a href="https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml"><img src="https://github.com/reutz-cmd/tinyasr/actions/workflows/build.yml/badge.svg" alt="build"></a>
 <a href="https://github.com/reutz-cmd/tinyasr/releases"><img src="https://img.shields.io/github/v/release/reutz-cmd/tinyasr?label=release" alt="release"></a>
@@ -14,7 +14,7 @@ Captions while you speak · transcribe any audio file · be the phone's dictatio
 
 </div>
 
-> **About this fork:** Updated from [`ampl0/tinyasr`](https://github.com/ampl0/tinyasr) to the latest [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr) engine (**v10 / TZF7**), adding full support for **Arabic (MSA + dialects), French, and English** packs from [`TelegramMessenger/TinyASR`](https://huggingface.co/TelegramMessenger/TinyASR). All APKs are built publicly via GitHub Actions with **zero `INTERNET` permission**.
+> **About this fork:** Updated from [`ampl0/tinyasr`](https://github.com/ampl0/tinyasr) to the latest [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr) engine (**API v10 / TZF7**), with **Live real-time streaming fixed** and **7 languages** bundled out of the box (**Arabic MSA + 11 dialects, French, German, English, Spanish, Italian, and Portuguese**) from [`TelegramMessenger/TinyASR`](https://huggingface.co/TelegramMessenger/TinyASR). All APKs are built publicly via GitHub Actions with **zero `INTERNET` permission**.
 
 ## Download
 
@@ -22,17 +22,18 @@ Grab an APK from [Releases](https://github.com/reutz-cmd/tinyasr/releases):
 
 | Build | Size | Models | For |
 |---|---|---|---|
-| `tinyasr-core-debug.apk` | ~0.5 MB | import your own (`TZF7`) | a small install, or custom language packs |
-| `tinyasr-full-debug.apk` | ~95 MB | `ar` + `fr-de` + `en-es-it-pt` + `silero_vad.onnx` | ready out of the box (AR / FR / EN) |
+| `app-core-debug.apk` | ~0.5 MB | import your own (`TZF7`) | a small install, or any of the 75 TinyASR languages |
+| `app-full-debug.apk` | ~94 MB | `ar` + `fr-de` + `en-es-it-pt` + `silero_vad.onnx` | ready out of the box (AR, FR, DE, EN, ES, IT, PT) |
 
-*Android 6.0+ (API 23), **arm64-v8a**. Install, grant microphone permission when asked, and either use the bundled packs (`full`) or tap **Import models** (`core`) and pick uncompressed `*.tzf` files (TZF7) plus `silero_vad.onnx`.*
+*Android 6.0+ (API 23), **arm64-v8a**. Install, grant microphone permission when asked, and either use the bundled packs (`full`) or tap **Import models** (`core`) and pick uncompressed `*.tzf` files (TZF7) plus `silero_vad.onnx`. If upgrading from `ampl0/tinyasr`, uninstall the previous build first (different debug signing key).*
+
 ## What it does
 
 | Feature | |
 |---|---|
-| 🎧 **Audio file** | Any file the phone decodes — m4a, mp3, ogg, wav, flac, 3gp… Transcribed with the full-context pass (best punctuation). |
-| 🎙️ **Record** | Capture a note, then transcribe it the same way. |
-| ⚡ **Live captions** | Engines' streaming mode: committed words stay, the not-yet-final tail is shown in the accent colour and replaced as it firms up. |
+| ⚡ **Live captions** | Real-time streaming mode: committed words stay, the in-progress tail updates live as you speak. |
+| 🎙️ **Record** | Capture a voice note, then transcribe it with the full-context pass (best punctuation). |
+| 🎧 **Audio file** | Any file the phone decodes — m4a, mp3, ogg, wav, flac, 3gp… |
 | 📤 **Share to tinyasr** | *Share* or *Open with* an `audio/*` file from any app and it transcribes immediately. |
 | 🗣️ **Phone speech engine** | Registers an `android.speech.RecognitionService`: select it once and every keyboard, search box and app dictates offline through it. |
 | 🔒 **Private by construction** | No `INTERNET` permission. Audio and text never leave the device. |
@@ -64,89 +65,3 @@ The recognizer is [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr) — 
 streaming **Zipformer RNN-T / TDT** model with a **Silero VAD** front end and an
 end-of-turn head — built from source for Android and wrapped by a small JNI
 bridge (`app/src/main/cpp/tinyasr_jni.c`):
-
-```
-file  → MediaCodec → 16 kHz mono f32 ─┐
-mic   → AudioRecord ──────────────────┤→ engine thread ─→ tinyasr ─→ text
-share → content:// ───────────────────┘        (single thread: the C API
-                                                is not thread-safe per object)
-```
-
-* **One engine thread.** Every native call for a models handle runs there; the UI
-  posts jobs and receives callbacks. Live audio is captured on a separate thread
-  and handed over in 100 ms chunks with a bounded queue.
-* **One resident pack** (~30–40 MB), freed before the next load.
-* **Big-core pinning** and the engine's own worker threads, as its header
-  recommends (~1.5×).
-
-> **Not Telegram's binary.** Reusing `libtmessages.so` cannot work: its
-> `JNI_OnLoad` resolves method IDs on Telegram's own Java classes and aborts the
-> process in any other app. The cause, the evidence, and the fix are in
-> [`docs/FORENSIC.md`](docs/FORENSIC.md) §6.
-
-## Build from source
-
-```bash
-# 1. engine -> static lib + packs (needs git, gzip, rustup)
-rustup target add aarch64-linux-android
-scripts/build-engine.sh
-
-# 2. app (JDK 17+, Android SDK 34, NDK 27, CMake 3.22.1)
-export ANDROID_HOME=/path/to/android-sdk
-./gradlew assembleDebug        # -> app/build/outputs/apk/{core,full}/debug/
-```
-
-`core` ships the engine only (`dev.tinyasr.app.core`, so it installs alongside
-`full`); `full` bundles `en-fa`, `en-ru-uk` and `silero_vad.onnx`. Both are
-guarded by `scripts/check-layout.sh` and Android Lint (0 errors) in CI —
-`.github/workflows/build.yml` builds both APKs on every push.
-
-## Getting the models
-
-Every pack Telegram currently serves is attached to
-[**Releases**](https://github.com/ampl0/tinyasr/releases/latest) — `en`, `es`,
-`fa`, `uz`, `km`, plus `silero_vad.onnx` and `tinylid.bin`. A `core` install
-needs just one `*.tzf` and `silero_vad.onnx`.
-
-To fetch them yourself, with your own Telegram account:
-
-```bash
-export TG_API_ID=12345 TG_API_HASH=...      # https://my.telegram.org
-python3 docs/download_models.py --list                       # catalogue + sizes
-python3 docs/download_models.py --lang en,fa,uz,km,es        # download
-python3 docs/download_models.py --lang tinylid,silero-vad    # VAD + language ID
-```
-
-Verify against the SHA-256 values in [`docs/MODELS.md`](docs/MODELS.md).
-
-## Crash recovery
-
-A native crash can't be caught in Java, so the app is built to survive one:
-nothing loads at startup; one pack at a time; an `inflight` marker is written
-with `commit()` before every native call, so a marker left behind proves the
-previous process died inside the engine and (after two) enables **safe mode**.
-**Remove models** clears the packs; **Copy log** puts `tinyasr.log` — including
-the native `tinyasr_load: <reason>` line — on the clipboard.
-
-## Keywords
-
-`android` · `speech-recognition` · `speech-to-text` · `asr` · `stt` ·
-`offline` · `on-device` · `privacy` · `no-internet` · `transcription` ·
-`dictation` · `voice-typing` · `zipformer` · `rnnt` · `tdt` · `silero-vad` ·
-`rust` · `jni` · `arm64` · `recognition-service` · `telegram-tinyasr`
-
-## Legal
-
-* **Engine** — [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr),
-  **GPL-3.0-or-later**. The prebuilt static library and the sources under
-  `third_party/tinyasr/` are that work; distributing this app means complying
-  with the GPL. See [`NOTICE`](NOTICE).
-* **Model packs** — Telegram documents, redistributed here for convenience.
-  Check your own obligations.
-* No Telegram code ships in the app.
-
-## Contributing
-
-Issues and PRs welcome — especially reports from real devices (model, Android
-version, and the `Copy log` output make a fix much faster). If you add a
-language pack or a UI language, mention it in the PR.
