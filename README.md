@@ -40,7 +40,7 @@ Grab an APK from [Releases](https://github.com/reutz-cmd/tinyasr/releases):
 | 💾 **Portable results** | Copy, save a `.txt`, or share through the system sheet. |
 
 <p align="center">
-  <img src="docs/screenshots/live.jpg" width="32%" alt="Live captions in Arabic" />
+  <img src="docs/screenshots/live.png" width="32%" alt="Live captions in Arabic" />
 </p>
 
 ## Documentation
