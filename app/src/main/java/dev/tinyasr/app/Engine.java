@@ -52,7 +52,8 @@ public final class Engine {
 
     /**
      * Ensures {@code packPath} is the resident pack, then runs {@code job} on
-     * the engine thread. The callback is invoked on the engine thread.
+     * the engine thread. Pass {@code null} for {@code packPath} to reuse the
+     * already-loaded pack. The callback is invoked on the engine thread.
      */
     public void submit(final String packPath, final Job job, final Callback callback) {
         thread.post(() -> {
@@ -103,6 +104,9 @@ public final class Engine {
     }
 
     private void ensure(String packPath) {
+        if (packPath == null) {
+            return;
+        }
         if (models != 0 && packPath.equals(loadedPath)) {
             return;
         }
@@ -129,6 +133,9 @@ public final class Engine {
     }
 
     private static String shortName(String path) {
+        if (path == null) {
+            return "(none)";
+        }
         int slash = path.lastIndexOf('/');
         return slash >= 0 ? path.substring(slash + 1) : path;
     }
