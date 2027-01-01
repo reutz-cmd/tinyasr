@@ -36,10 +36,16 @@ public final class MicCapture {
         if (min <= 0) {
             min = 16384;
         }
-        record = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE,
-                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                Math.max(min, RATE * 2 * 2)); // 2 s of room
-        if (record.getState() != AudioRecord.STATE_INITIALIZED) {            record.release();
+        int bufSize = Math.max(min, RATE * 2 * 2); // 2 s of room
+        record = new AudioRecord(MediaRecorder.AudioSource.MIC, RATE,
+                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize);
+        if (record.getState() != AudioRecord.STATE_INITIALIZED) {
+            record.release();
+            record = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE,
+                    AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize);
+        }
+        if (record.getState() != AudioRecord.STATE_INITIALIZED) {
+            record.release();
             record = null;
             throw new IllegalStateException("microphone unavailable");
         }
