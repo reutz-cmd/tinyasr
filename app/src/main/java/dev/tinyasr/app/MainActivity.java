@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
 
     private volatile boolean live;
     private volatile long liveSession;
+    private volatile String liveRunningLabel = "";
     private final StringBuilder liveCommitted = new StringBuilder();
     private final AtomicInteger liveQueued = new AtomicInteger();
 
@@ -383,9 +384,12 @@ public class MainActivity extends Activity {
         outView.setText("");
         partialView.setText("");
         liveCommitted.setLength(0);
+        liveQueued.set(0);
         live = true;
         setBusy(true, getString(R.string.live_starting));
         final String wanted = selectedLang();
+        liveRunningLabel = getString(R.string.live_running,
+                AUTO_CODE.equals(wanted) ? getString(R.string.live_detecting) : wanted);
 
         Engine.get().submit(pack.getAbsolutePath(), h -> {
             final String langs = recognizeLangs(wanted, h.langs());
@@ -402,8 +406,7 @@ public class MainActivity extends Activity {
                 if (!live) {
                     return;
                 }
-                statusView.setText(getString(R.string.live_running,
-                        AUTO_CODE.equals(wanted) ? getString(R.string.live_detecting) : wanted));
+                statusView.setText(liveRunningLabel);
                 updateLiveText();
                 try {
                     mic.start(this::onLiveChunk);
@@ -444,10 +447,10 @@ public class MainActivity extends Activity {
         liveQueued.incrementAndGet();
         final float[] f = Engine.pcm16ToFloat(pcm, length);
         Engine.get().submit(null, h -> {
-            if (!live || liveSession != session) {
-                return;
-            }
             try {
+                if (!live || liveSession != session) {
+                    return;
+                }
                 String json = TinyAsr.nativeSessionPush(session, f, f.length);
                 if (json != null && json.length() > 2) {
                     handleEvents(json);
@@ -515,6 +518,9 @@ public class MainActivity extends Activity {
                     // arrive while the session is winding down.
                     outView.setText(committed.isEmpty() ? getString(R.string.empty_state) : committed);
                     partialView.setText(tail == null ? "" : tail);
+                    if (live && (!committed.isEmpty() || (tail != null && !tail.isEmpty()))) {
+                        statusView.setText(liveRunningLabel);
+                    }
                 });
             }
         } catch (Exception e) {
