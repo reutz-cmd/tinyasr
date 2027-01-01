@@ -1,14 +1,6 @@
 /*
- * JNI bridge between dev.tinyasr.app.TinyAsr and the tinyasr C API
- * (https://github.com/dkaraush/tinyasr, GPL-3.0-or-later).
- *
- * Unlike Telegram's monolithic libtmessages.so this library has no JNI_OnLoad
- * and no dependency on any Telegram Java class, so it loads in any app.
- *
- * All calls for one models object must come from the same thread while a
- * session or file of it is running; the Java side serialises them.
-****** JNI bridge between dev.tinyasr.app.TinyAsr and the tinyasr C API v10 (TZF7)
-****** (https://github.com/dkaraush/tinyasr).
+ * JNI bridge between dev.tinyasr.app.TinyAsr and the tinyasr C API v10 (TZF7)
+ * (https://github.com/dkaraush/tinyasr).
  */
 #define _GNU_SOURCE
 #include <android/log.h>
@@ -18,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "tinyasr.h"
 
@@ -30,6 +23,12 @@ typedef struct {
     tinyasr_file *raw;
     char lang[32];
 } jni_file;
+
+static double monotonic_sec(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+}
 
 /* Pins the calling thread to the big cores; returns their count (0: unknown). */
 static int pin_to_big_cores(void) {
@@ -182,7 +181,7 @@ Java_dev_tinyasr_app_TinyAsr_nativeSessionNew(JNIEnv *env, jclass clazz, jlong m
     free(s);
 
     char err[256] = {0};
-    tinyasr_session *raw = tinyasr_session_new(models, lang, NULL, (uint32_t)beam, 0, err, sizeof err);
+    tinyasr_session *raw = tinyasr_session_new(models, lang, monotonic_sec, (uint32_t)beam, 0, err, sizeof err);
     if (raw == NULL) {
         __android_log_print(ANDROID_LOG_ERROR, "tinyasr", "tinyasr_session_new(%s): %s", lang, err);
         return 0;
